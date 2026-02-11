@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>五年級正式線上測驗</title>
+<style>
+body { font-family: "Microsoft JhengHei", Arial; background:#f2f2f2; }
+.container {
+  max-width: 800px;
+  margin: 20px auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+}
+h2 { text-align:center; }
+label { display:block; margin-top:10px; }
+button {
+  margin-top:20px;
+  padding:12px 30px;
+  font-size:18px;
+}
+.question {
+  margin: 20px 0;
+  padding: 15px;
+  border-bottom: 1px solid #ddd;
+}
+.timer {
+  font-size:20px;
+  color:#c00;
+  text-align:right;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>五年級數學正式測驗</h2>
+
+<!-- 登入 -->
+<div id="login">
+  <label>班級：<input id="class"></label>
+  <label>座號：<input id="number"></label>
+  <label>姓名：<input id="name"></label>
+  <button onclick="startExam()">開始測驗</button>
+</div>
+
+<!-- 考試 -->
+<div id="exam" style="display:none;">
+  <div class="timer">剩餘時間：<span id="time">60:00</span></div>
+
+  <!-- 範例題目（你之後可直接換成正式25題） -->
+  <div class="question">
+    1. 240 ÷ 6 = ?<br>
+    <input type="radio" name="q1" value="40">40　
+    <input type="radio" name="q1" value="30">30　
+    <input type="radio" name="q1" value="60">60　
+    <input type="radio" name="q1" value="24">24
+  </div>
+
+  <div class="question">
+    2. 下列哪一個是正方形的特性？<br>
+    <input type="radio" name="q2" value="A">四邊相等，四角都是直角<br>
+    <input type="radio" name="q2" value="B">只有對邊相等<br>
+    <input type="radio" name="q2" value="C">只有一組平行<br>
+    <input type="radio" name="q2" value="D">四角不相等
+  </div>
+
+  <!-- 實際使用時可複製到 q25 -->
+
+  <button onclick="submitExam()">交卷</button>
+</div>
+
+<!-- 結果 -->
+<div id="result" style="display:none;"></div>
+
+</div>
+
+<script>
+let startTime;
+let timer;
+let totalSeconds = 3600;
+
+// 標準答案（之後直接填 25 題）
+const answers = {
+  q1: "40",
+  q2: "A"
+};
+
+function startExam(){
+  if(!class.value || !number.value || !name.value){
+    alert("請填寫完整資料");
+    return;
+  }
+  document.getElementById("login").style.display="none";
+  document.getElementById("exam").style.display="block";
+  startTime = new Date();
+  timer = setInterval(countdown,1000);
+}
+
+function countdown(){
+  totalSeconds--;
+  let m = Math.floor(totalSeconds/60);
+  let s = totalSeconds%60;
+  document.getElementById("time").innerText =
+    m + ":" + (s<10?"0":"") + s;
+  if(totalSeconds<=0) submitExam();
+}
+
+function submitExam(){
+  clearInterval(timer);
+  let score = 0;
+  let perQ = 100 / 25;
+
+  for(let q in answers){
+    let checked = document.querySelector(`input[name="${q}"]:checked`);
+    if(checked && checked.value === answers[q]) score += perQ;
+  }
+
+  let endTime = new Date();
+  let used = Math.floor((endTime - startTime)/1000);
+  let m = Math.floor(used/60);
+  let s = used%60;
+
+  document.getElementById("exam").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").innerHTML = `
+    <h3>測驗完成</h3>
+    班級：${class.value}<br>
+    座號：${number.value}<br>
+    姓名：${name.value}<br><br>
+    作答時間：${m} 分 ${s} 秒<br>
+    分數：${Math.round(score)} 分
+  `;
+}
+</script>
+
+</body>
+</html>
